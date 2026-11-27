@@ -1,0 +1,15 @@
+{
+  "name": "Mesa Senda",
+  "version": "0.1.0",
+  "manifest_version": 1,
+  "description": "Fichas, dados e roleta do Senda Shinobi 3.0",
+  "author": "Senda Shinobi",
+  "icon": "/mesa-senda/icon.svg",
+  "action": {
+    "title": "Senda",
+    "icon": "/mesa-senda/icon.svg",
+    "popover": "/mesa-senda/index.html",
+    "height": 600,
+    "width": 380
+  }
+}

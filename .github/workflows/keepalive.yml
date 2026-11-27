@@ -1,0 +1,47 @@
+name: Sinal de vida e backup do Supabase
+on:
+  schedule:
+    - cron: '17 9 */3 * *'   # sinal de vida a cada 3 dias (o plano grátis pausa após 7 dias parado)
+    - cron: '43 9 * * 0'     # backup todo domingo
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'O que rodar'
+        type: choice
+        options: [ping, backup, ambos]
+        default: ambos
+permissions:
+  contents: read
+jobs:
+  ping:
+    if: github.event_name != 'schedule' && inputs.job != 'backup' || github.event.schedule == '17 9 */3 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta leve ao banco
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          curl -fsS -o /dev/null -w "HTTP %{http_code}\n" \
+            "$SUPABASE_URL/rest/v1/members?select=user_id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY"
+  backup:
+    if: github.event_name != 'schedule' && inputs.job != 'ping' || github.event.schedule == '43 9 * * 0'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Dump do schema e dos dados
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          supabase db dump --db-url "$SUPABASE_DB_URL" -s public -f schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -s public --data-only -f data.sql
+          grep -q 'CREATE TABLE IF NOT EXISTS "public"."members"\|CREATE TABLE "public"."members"\|CREATE TABLE public.members' schema.sql
+          cat schema.sql data.sql > backup.sql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: backup.sql
+          retention-days: 90

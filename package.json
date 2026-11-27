@@ -1,0 +1,19 @@
+{
+  "name": "mesa-senda",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bash scripts/test.sh",
+    "build": "bash scripts/build.sh",
+    "test:db": "bash scripts/test-db.sh"
+  },
+  "dependencies": {
+    "@owlbear-rodeo/sdk": "^3.1.0",
+    "@supabase/supabase-js": "^2.45.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0"
+  }
+}
