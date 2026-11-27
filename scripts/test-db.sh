@@ -6,3 +6,4 @@ $PSQL -c "drop database if exists senda_test" -c "create database senda_test"
 $PSQL -d senda_test -f supabase/tests/_mock_supabase.sql
 for f in supabase/migrations/*.sql; do $PSQL -d senda_test -f "$f"; done
 $PSQL -d senda_test -f supabase/tests/rls.sql
+$PSQL -d senda_test -f supabase/tests/rls_fichas.sql

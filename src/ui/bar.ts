@@ -22,7 +22,7 @@ export function toggle(current: PanelId | null, clicked: PanelId): PanelId | nul
   return current === clicked ? null : clicked;
 }
 
-export function mountBar(root: HTMLElement, onChange: (p: PanelId | null) => void): void {
+export function mountBar(root: HTMLElement, onChange: (p: PanelId | null) => void): { abrir(p: PanelId): void } {
   let open: PanelId | null = null;
   const nav = document.createElement('nav');
   nav.className = 'bar';
@@ -38,4 +38,5 @@ export function mountBar(root: HTMLElement, onChange: (p: PanelId | null) => voi
   };
   render();
   root.appendChild(nav);
+  return { abrir(p) { open = p; render(); onChange(open); } };
 }
