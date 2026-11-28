@@ -1,14 +1,14 @@
 import { esc } from '../ui/esc';
 import { maxes, parseDelta } from './calc';
 import { toDiscord } from './discord';
-import { ATRIBUTOS, DATABOOK, FAIXAS, type Ficha } from './types';
+import { ATRIBUTOS, DATABOOK, FAIXAS, type Atributo, type Ficha } from './types';
 import type { Tec } from './tecnicas';
 import type { Row, Store } from './store';
 
 export type Aba = 'c' | 'j' | 's' | 'h' | 'p';
 export type SheetOpts = {
   aba: Aba; podeEditar: boolean; avisoMax: { pv?: number; ch?: number };
-  lista?: Tec[]; log?: string[]; usarRd?: boolean;
+  lista?: Tec[]; log?: string[]; usarRd?: boolean; rolavel?: boolean;
 };
 const ABAS: [Aba, string][] = [['c', 'Combate'], ['j', 'Jutsus'], ['s', 'Shinobi'], ['h', 'História'], ['p', 'Hip-Pouch']];
 export const milhar = (n: number) => String(Math.trunc(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -47,7 +47,7 @@ export function sheetHtml(f: Ficha, o: SheetOpts): string {
       ? `<select class="in" data-k="faixa" data-t="s" aria-label="Faixa de chakra do clã">${Object.keys(FAIXAS).map(b => `<option${b === f.faixa ? ' selected' : ''}>${b}</option>`).join('')}</select>`
       : `<b>${esc(f.faixa)}</b>`;
     const extras = (alvo: 'pv' | 'ch') => X.extras.filter(e => e.alvo === alvo).map(e => ` + ${esc(e.label)} = ${milhar(e.valor)}`).join('');
-    corpo = `<div class="sh">Atributos</div><div class="g3">${ATRIBUTOS.map(a => `<div class="card at"><div class="mu">${a}</div>${n('at.' + a, f.at[a], a)}</div>`).join('')}</div>
+    corpo = `<div class="sh">Atributos</div><div class="g3">${ATRIBUTOS.map(a => `<div class="card at"><div class="mu">${a}</div>${n('at.' + a, f.at[a], a)}${ed && o.rolavel ? `<button class="roll" data-rolar="${a}" aria-label="Rolar teste de ${a}">▶ rolar</button>` : ''}</div>`).join('')}</div>
 <div class="sh">Databook</div>${DATABOOK.map(d => `<div class="card row"><span>${esc(d)}</span>${pips('db.' + d, f.db[d], 5, d)}</div>`).join('')}
 <div class="sh">Defesas e mesa</div><div class="g2">${lin('Esquiva', `1d20 + ${milhar(Number(f.at.AGI))}`)}${lin('Bloqueio', `1d20 + ${milhar(Number(f.at.CON))}`)}${lin('Iniciativa', `1d20 + ${milhar(Number(f.at.AGI))}`)}${lin('Deslocamento', '8 q · 12 m')}${lin('Porte', 'Média · 1×1')}<div class="card row"><span>Clã</span>${faixa}</div></div>
 <div class="sh">Naturezas</div><div class="g3"><div class="card fl"><label>Primária</label>${t1('nat.0', f.nat[0], 'Natureza primária')}<div class="mu">Maestria ${pips('maest', f.maest, 5, 'Maestria elemental')}</div></div><div class="card fl"><label>Secundária</label>${t1('nat.1', f.nat[1], 'Natureza secundária')}</div><div class="card fl"><label>Terciária</label>${t1('nat.2', f.nat[2], 'Natureza terciária')}</div></div>
@@ -123,6 +123,8 @@ export type FichasExtra = {
   onList?: (slot: HTMLElement) => void;
   /** Resolve a técnica i com a escolha do select (nome, ou '__ignorar'). */
   onFixTec?: (f: Ficha, nomeOriginal: string, escolha: string) => Ficha;
+  /** Rola o teste de um atributo da ficha aberta. */
+  onRolar?: (f: Ficha, atributo: Atributo) => void;
 };
 export type FichasPanel = { destroy(): void; abrir(r: Row): void };
 
@@ -178,7 +180,7 @@ export function mountFichas(el: HTMLElement, ctx: Ctx, extra: FichasExtra = {}):
     if (r.data.ch[1] !== X.ch) aviso.ch = X.ch;
     el.innerHTML = `<div class="row sp"><button class="btn sm" data-voltar>← Fichas</button>${ctx.role === 'gm'
       ? `<button class="btn sm" data-apagar>${apagando === r.id ? 'Clique de novo para apagar' : 'Apagar ficha'}</button>` : ''}</div>` +
-      sheetHtml(r.data, { aba, podeEditar: pode(r), avisoMax: aviso, lista: ctx.lista, log: logs.get(r.id), usarRd });
+      sheetHtml(r.data, { aba, podeEditar: pode(r), avisoMax: aviso, lista: ctx.lista, log: logs.get(r.id), usarRd, rolavel: !!extra.onRolar });
     const e = el.querySelector('[data-err]');
     if (e) e.textContent = erro;
   }
@@ -273,6 +275,7 @@ export function mountFichas(el: HTMLElement, ctx: Ctx, extra: FichasExtra = {}):
     if (ds.aba) { aba = ds.aba as Aba; render(); return; }
     if ('copy' in ds) { void copiar(); return; }
     if (!r || !pode(r)) return;
+    if (ds.rolar) { extra.onRolar?.(r.data, ds.rolar as Atributo); return; }
     if (ds.ap) { void aplicar(ds.ap as 'pv' | 'ch'); return; }
     if (ds.fix) {
       const k = ds.fix as 'pv' | 'ch', m = maxes(r.data)[k];

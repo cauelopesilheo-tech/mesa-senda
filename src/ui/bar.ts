@@ -17,6 +17,9 @@ const ICONS: Record<PanelId, string> = {
   diag: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
 };
 
+/** O painel alvo está na tela? (escolhido na barra e com a janela da extensão aberta no Owlbear) */
+export const painelVisivel = (atual: PanelId | null, janelaAberta: boolean, alvo: PanelId) => janelaAberta && atual === alvo;
+
 /** Clicar no painel aberto fecha; clicar em outro troca. */
 export function toggle(current: PanelId | null, clicked: PanelId): PanelId | null {
   return current === clicked ? null : clicked;

@@ -36,3 +36,12 @@ São cinco etapas. Só você pode fazê-las, porque usam as suas contas. Leva ce
 2. **Celular:** repita o login pelo Discord e o código por e-mail no celular.
 3. **Supabase acordado:** em Settings → Secrets → Actions do GitHub, crie `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_DB_URL`. A última fica em Supabase → Connect → Session pooler. Rode "Sinal de vida e backup do Supabase" em Actions → Run workflow → ambos.
 4. Anote tudo em `docs/fase-1-resultados.md`, ou só me mande os resultados.
+
+## 6. Banco: migrações da fase 2 e da fase 3
+No SQL Editor do Supabase, rode na ordem os arquivos de `supabase/migrations/` que ainda não rodaram (0002 a 0006). Depois de cada um, rode o teste correspondente de `supabase/tests/` (`rls_fichas.sql`, `rls_rolagens.sql`, `rls_notas.sql`): o resultado tem que ser `RLS OK`, e nada de teste fica no banco.
+
+## 7. Teste da fase 3 (dados, roleta e notas)
+1. Como mestre, role `1d20` no painel Dados. Numa janela anônima, entre como jogador: ele vê "Mestre rolou em segredo". Clique em **Revelar**: o jogador vê o resultado.
+2. Como jogador, role `2d6 + 4` com "só para o mestre" ligado: você vê o resultado, os outros jogadores não.
+3. Gire a roleta: as duas janelas mostram o mesmo item. Libere o jogador em "Quem pode girar" e gire pela janela dele.
+4. Crie uma nota e marque **mostrar aos jogadores**: ela aparece para o jogador.
